@@ -1,0 +1,176 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saco Taco - Maine Tacos with a Twist</title>
+    <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/babel-standalone@7.23.9/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        const NavBar = () => (
+            <nav className="bg-blue-950 text-white p-4 flex justify-between items-center">
+                <div className="text-2xl font-bold">Saco Taco</div>
+                <div className="space-x-4">
+                    <a href="#home" className="hover:text-yellow-400">Home</a>
+                    <a href="#menu" className="hover:text-yellow-400">Menu</a>
+                    <a href="#about" className="hover:text-yellow-400">About</a>
+                    <a href="#merch" className="hover:text-yellow-400">Merchandise</a>
+                </div>
+            </nav>
+        );
+
+        const Hero = () => (
+            <section id="home" className="bg-gradient-to-r from-blue-800 to-yellow-600 text-white text-center py-16">
+                <h1 className="text-4xl md:text-6xl font-bold mb-4">Saco Taco</h1>
+                <p className="text-xl md:text-2xl mb-6">Maine’s Finest Foods, Taco Style</p>
+                <a href="#menu" className="bg-white text-blue-950 px-6 py-3 rounded-full font-semibold hover:bg-yellow-400">Explore Menu</a>
+            </section>
+        );
+
+        const Menu = () => (
+            <section id="menu" className="py-16 bg-gray-100">
+                <h2 className="text-3xl font-bold text-center mb-8">Our Menu</h2>
+                <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 px-4">
+                    <div className="bg-white p-6 rounded-lg shadow-lg">
+                        <h3 className="text-xl font-semibold">Lobster Roll Taco</h3>
+                        <p>Fresh Maine lobster, celery, lemon aioli, bibb lettuce, soft corn tortilla.</p>
+                        <p className="text-yellow-600 font-bold">$12</p>
+                    </div>
+                    <div className="bg-white p-6 rounded-lg shadow-lg">
+                        <h3 className="text-xl font-semibold">Blueberry BBQ Pulled Pork Taco</h3>
+                        <p>Slow-cooked pork, Maine blueberry BBQ sauce, coleslaw, flour tortilla.</p>
+                        <p className="text-yellow-600 font-bold">$8</p>
+                    </div>
+                    <div className="bg-white p-6 rounded-lg shadow-lg">
+                        <h3 className="text-xl font-semibold">Clam Chowder Taco</h3>
+                        <p>Creamy clam chowder, crispy clams, potato, green onion, soft corn tortilla.</p>
+                        <p className="text-yellow-600 font-bold">$9</p>
+                    </div>
+                    <div className="bg-white p-6 rounded-lg shadow-lg">
+                        <h3 className="text-xl font-semibold">Maple Moose Taco</h3>
+                        <p>Ground moose, maple glaze, pickled red onion, arugula, flour tortilla.</p>
+                        <p className="text-yellow-600 font-bold">$10</p>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Photos = () => (
+            <section id="photos" className="py-16">
+                <h2 className="text-3xl font-bold text-center mb-8">Gallery</h2>
+                <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 px-4">
+                    <div className="bg-gray-200 h-48 rounded-lg flex items-center justify-center">
+                        <p>Placeholder: Lobster Roll Taco Photo</p>
+                    </div>
+                    <div className="bg-gray-200 h-48 rounded-lg flex items-center justify-center">
+                        <p>Placeholder: Restaurant Interior Photo</p>
+                    </div>
+                    <div className="bg-gray-200 h-48 rounded-lg flex items-center justify-center">
+                        <p>Placeholder: Blueberry BBQ Taco Photo</p>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const About = () => (
+            <section id="about" className="py-16 bg-blue-950 text-white">
+                <h2 className="text-3xl font-bold text-center mb-8">About Saco Taco</h2>
+                <p className="max-w-2xl mx-auto text-center px-4">
+                    Saco Taco brings Maine’s traditional flavors to life in a bold, taco-inspired format. From fresh lobster to wild blueberries, we celebrate local ingredients with a creative twist. Our vibrant atmosphere and commitment to quality make every bite a taste of Maine.
+                </p>
+            </section>
+        );
+
+        const Merchandise = () => (
+            <section id="merch" className="py-16">
+                <h2 className="text-3xl font-bold text-center mb-8">Merchandise</h2>
+                <p className="text-center mb-6">Show your love for Saco Taco with our logo-branded gear!</p>
+                <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 px-4">
+                    <div className="bg-white p-6 rounded-lg shadow-lg text-center">
+                        <h3 className="text-xl font-semibold">Logo T-Shirt</h3>
+                        <p>Comfortable cotton T-shirt with Saco Taco logo.</p>
+                        <a href="https://example.com/saco-taco-tshirt" target="_blank" className="text-blue-950 underline">Shop Now</a>
+                    </div>
+                    <div className="bg-white p-6 rounded-lg shadow-lg text-center">
+                        <h3 className="text-xl font-semibold">Logo Hat</h3>
+                        <p>Stylish cap featuring the Saco Taco logo.</p>
+                        <a href="https://example.com/saco-taco-hat" target="_blank" className="text-blue-950 underline">Shop Now</a>
+                    </div>
+                    <div className="bg-white p-6 rounded-lg shadow-lg text-center">
+                        <h3 className="text-xl font-semibold">Logo Stickers</h3>
+                        <p>Vinyl stickers for laptops, water bottles, and more.</p>
+                        <a href="https://example.com/saco-taco-stickers" target="_blank" className="text-blue-950 underline">Shop Now</a>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Footer = () => (
+            <footer className="bg-blue-950 text-white p-4 text-center">
+                <p>&copy; 2025 Saco Taco. All rights reserved.</p>
+                <p>123 Maine St, Saco, ME | (207) 555-1234 | info@sacotaco.com</p>
+            </footer>
+        );
+
+        const App = () => (
+            <div>
+                <NavBar />
+                <Hero />
+                <Menu />
+                <Photos />
+                <About />
+                <Merchandise />
+                <Footer />
+            </div>
+        );
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
